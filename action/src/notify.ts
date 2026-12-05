@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { loadConfig, repoRoot } from './config-loader.js';
+import { pickLatestNoteFile } from './note-files.js';
 import { sendNotifications } from './notifier.js';
 import type { GeneratedNote, NotifyConfig } from './types.js';
 
@@ -32,10 +33,7 @@ async function run(): Promise<void> {
     process.exit(0);
   }
 
-  const files = readdirSync(notesDir)
-    .filter(f => f.endsWith('.md'))
-    .sort()
-    .reverse(); // newest first
+  const files = readdirSync(notesDir).filter(f => f.endsWith('.md'));
 
   if (files.length === 0) {
     console.log(`No release notes found in release-notes/${deployEnv}/`);
@@ -45,7 +43,8 @@ async function run(): Promise<void> {
   let anyNotified = false;
 
   for (const personaName of activePersonas) {
-    const noteFile = files.find(f => f.endsWith(`-${personaName}.md`));
+    // Only YYYY-MM-DD-{sha}-{persona}.md — rejects planted zzz-* hijacks.
+    const noteFile = pickLatestNoteFile(files, personaName);
     if (!noteFile) {
       console.warn(`Warning: no note file found for persona "${personaName}" in release-notes/${deployEnv}/`);
       continue;
