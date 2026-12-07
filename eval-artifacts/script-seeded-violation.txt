@@ -1,0 +1,7 @@
+=== PASS on branch ===
+agent contracts ok
+
+=== FAIL on seeded violation (git add docs/ instead of release-notes/) ===
+
+=== RESTORED PASS ===
+agent contracts ok

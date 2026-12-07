@@ -1,0 +1,13 @@
+
+> legibly-action@1.1.0 test
+> vitest run --dir src src/__tests__/commit-back-contract.test.ts
+
+
+ RUN  v4.1.12 /agent/repos/Legibly/action
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:49:25
+   Duration  166ms (transform 41ms, setup 0ms, import 32ms, tests 44ms, environment 0ms)
+

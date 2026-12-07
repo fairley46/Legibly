@@ -36,3 +36,6 @@ jobs:
       - name: Test
         working-directory: action
         run: npm test
+
+      - name: Agent contracts
+        run: bash scripts/check-agent-contracts.sh
