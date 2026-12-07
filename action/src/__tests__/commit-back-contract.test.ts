@@ -126,6 +126,16 @@ describe('commit-back contract', () => {
   });
 });
 
+function hasForcedPush(body: string): boolean {
+  return body.split('\n').some((line) => {
+    if (!/\bgit\s+push\b/.test(line)) return false;
+    if (/--force(-with-lease)?(=|\s|$)/.test(line)) return true;
+    if (/(^|\s)-f(\s|$)/.test(line)) return true;
+    if (/\s\+[A-Za-z0-9_./:@~^-]+/.test(line)) return true;
+    return false;
+  });
+}
+
 describe('workflow commit-back shape', () => {
   it.each([
     ['.github/workflows/release-notes.yml'],
@@ -136,7 +146,14 @@ describe('workflow commit-back shape', () => {
     expect(body).toMatch(/git add release-notes\//);
     expect(body).toMatch(/git commit/);
     expect(body).toMatch(/git push/);
-    expect(body).not.toMatch(/git push\s+[^\n]*(--force|-f)(\s|$)/);
+    expect(hasForcedPush(body)).toBe(false);
+  });
+
+  it('detects force-with-lease, short -f, and +refspec without flagging release-f', () => {
+    expect(hasForcedPush('git push --force-with-lease origin main')).toBe(true);
+    expect(hasForcedPush('git push -f origin main')).toBe(true);
+    expect(hasForcedPush('git push origin +main')).toBe(true);
+    expect(hasForcedPush('git push origin release-f')).toBe(false);
   });
 
   it('GitHub generate workflow still runs node dist/index.js', () => {

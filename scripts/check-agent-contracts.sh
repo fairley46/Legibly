@@ -10,13 +10,21 @@ fail() {
   exit 1
 }
 
+# True when a git-push line uses --force/--force-with-lease, short -f, or a +refspec.
+has_forced_push() {
+  local file="$1"
+  grep -E 'git[[:space:]]+push' "$file" |
+    grep -E -- '--force(-with-lease)?(=|[[:space:]]|$)|(^|[[:space:]])-f([[:space:]]|$)|[[:space:]]\+[A-Za-z0-9_./:@~^-]+' \
+      >/dev/null
+}
+
 check_commit_back() {
   local file="$1"
   [[ -f "$file" ]] || fail "missing $file"
   grep -q 'git add release-notes/' "$file" || fail "$file must git add release-notes/"
   grep -q 'git commit' "$file" || fail "$file must commit generated notes"
   grep -q 'git push' "$file" || fail "$file must push committed notes"
-  if grep -E -q 'git push[[:space:]]+.*(--force|-f)([[:space:]]|$)' "$file"; then
+  if has_forced_push "$file"; then
     fail "$file must not force-push release notes"
   fi
 }
@@ -41,7 +49,10 @@ if [[ -n "$tracked" ]]; then
   fail "tracked secret-like files present:$'\n'$tracked"
 fi
 
-if grep -R -n -E 'git (commit|push|add) ' action/src --include='*.ts' | grep -v '__tests__' | grep -v '^\s*//' >/dev/null; then
+# grep -n prefixes path:line:, so strip that before testing for // comments.
+if grep -R -n -E 'git (commit|push|add) ' action/src --include='*.ts' |
+  grep -v '__tests__' |
+  grep -v -E '^[^:]+:[0-9]+:[[:space:]]*//' >/dev/null; then
   fail "action/src must not shell out to git add/commit/push (commit-back stays in CI YAML)"
 fi
 
