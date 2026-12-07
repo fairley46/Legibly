@@ -1,0 +1,15 @@
+
+> legibly-action@1.1.0 test
+> vitest run --dir src
+
+
+ RUN  v4.1.12 /agent/repos/Legibly/action
+
+
+ Test Files  5 passed (5)
+      Tests  28 passed (28)
+   Start at  13:06:47
+   Duration  242ms (transform 130ms, setup 0ms, import 158ms, tests 66ms, environment 0ms)
+
+agent contracts ok
+HEAD=07ed61894617c3549ce0611b32c1e446bddae153
