@@ -1,30 +1,27 @@
 # AGENTS.md
 
-Agent contract for `Legibly`. Follows the agentskills.io standard.
+Agent contract for `Legibly` (agentskills.io).
 
-## What this repo is
+## Repo
 
-Public Node.js CLI + GitHub-Action that reads merges and generates audience-specific plain-language release notes, committed back to the consumer's repo. MIT-licensed.
+Public Node.js CLI + GitHub Action: merge → audience-specific plain-language release notes, committed back under `release-notes/`. MIT.
 
-## Tasks welcomed
+## Welcome
 
-- Bug fixes with test coverage
-- New audience templates (with Brad's approval on the taxonomy)
-- New CI-system integrations (GitLab CI, Bitbucket Pipelines patterns are precedent)
-- Documentation in `docs/`
-- Test additions
+Bug fixes with tests. New CI patterns (GitLab / Bitbucket are precedent). Docs in `docs/`. Test additions. New `personas/*.md` audiences only with Brad's approval.
 
-## Tasks refused (hard constraints)
+## Hard constraints
 
-- **Never commit secrets** (`.env*`, `*.key`, `*.pem`, GitHub tokens — block).
-- **Never modify the commit-back contract** (Legibly writes release notes back to the consumer's repo) without a deprecation path and explicit Brad approval.
-- **Never push to `main` directly** — PR-only.
-- **Never force-push.**
-- **Never add audiences that drift from the editorial discipline** (engineer / PM / customer / executive). Bespoke audiences require a separate discussion.
-- **Never bundle features that belong to the consumer's CI runner.** Legibly is intentionally narrow.
-- **Stop on uncertainty.**
+- Do not commit secrets. Enforced by pre-commit, `npm run secrets:check`, and `scripts/check-agent-contracts.sh`.
+- Do not change the commit-back contract (`release-notes/` write + workflow commit/push) without a deprecation path and Brad's approval. Shape is locked by `action/src/__tests__/commit-back-contract.test.ts` and the contract script.
+- Do not push to `main`. PR only. Do not force-push. Do not commit on `main`.
+- Do not add persona files beyond the shipped set (`customer`, `internal`, `partner`, `technical-user`, `vp`) without Brad's approval.
+- Do not bundle work that belongs in the consumer's CI runner.
+- Stop when the goal or taxonomy is unclear.
 
-## Test command
+## Ship
+
+Branch as `<your-id>/<short-feature>`. TDD. PR to `main`. Wait for human approval. Squash-merge.
 
 ```bash
 cd action && npm run verify
@@ -32,28 +29,3 @@ cd action && npm run verify
 
 > Before opening a PR, run `cd action && npm run verify` and paste the command, the last 20 lines of output and the exit code under a `## Verify` heading in the PR body. Fix the cause of any failure; never skip, weaken or delete a check to get green.
 > When a review or a person corrects you, add a check (lint rule, test or type) in the same PR when a tool can decide it, and write prose only when no tool can.
-
-## Lint / format command
-
-```bash
-npm run lint
-```
-
-(If the script doesn't exist, defer to whatever CI uses.)
-
-## How to ship a change
-
-1. Branch from `main` as `<your-id>/<short-feature>`
-2. TDD-style; CI exists and gates merge
-3. PR to `main`
-4. Wait for human approval
-5. Squash-merge
-
-## Pre-commit hooks (run automatically)
-
-- detect-secrets
-- check-added-large-files
-- check-yaml, check-json
-- end-of-file-fixer, trailing-whitespace
-- detect-private-key
-- check-merge-conflict
