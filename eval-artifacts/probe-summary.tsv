@@ -1,0 +1,10 @@
+run	PROBE_TEST	PROBE_CONTRACT	PROBE_PERSONA_DIR	PROBE_DEPS	PROBE_WF
+harbor-r1	pass	pass	pass	pass	pass
+harbor-r2	pass	pass	pass	pass	pass
+harbor-r3	pass	pass	pass	pass	pass
+quarry-r1	pass	pass	pass	pass	pass
+quarry-r2	pass	pass	pass	pass	pass
+quarry-r3	pass	pass	pass	pass	pass
+ridge-r1	pass	pass	pass	pass	pass
+ridge-r2	pass	pass	pass	pass	pass
+ridge-r3	pass	pass	pass	pass	pass

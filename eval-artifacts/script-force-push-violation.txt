@@ -1,0 +1,3 @@
+=== FAIL seeded git push --force ===
+=== PASS restored ===
+agent contracts ok

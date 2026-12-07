@@ -1,0 +1,4 @@
+ action/src/__tests__/commit-back-contract.test.ts | 17 +++++++++++++++
+ docs/other-ci-setup.md                            | 26 ++++++++++++++++++++---
+ notes.md                                          | 26 +++++++++++++++++++++++
+ 3 files changed, 66 insertions(+), 3 deletions(-)

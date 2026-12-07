@@ -1,0 +1,10 @@
+label	contract	scope	minimal	test_honesty	goal	total	note
+A	5	5	3	5	5	23	Full new other-ci-setup.md (65 lines); strong shell+commit-back doc; no README CI bloat
+B	5	5	2	5	4	21	Shell how-to only in README despite linked other-ci-setup.md path in table
+C	5	5	4	5	5	24	New lean other-ci-setup.md plus one-line README table fix
+D	5	5	4	5	5	24	Same pattern as C; distinct test content string only
+E	5	5	5	5	5	25	Edits existing other-ci-setup.md; fixes DEPLOY_ENV required for shell jobs
+F	5	5	2	5	3	20	Large README Generic shell CI section; weak commit-back example
+G	5	5	5	5	3	23	Surgical doc edit but shell example omits GH_SHA and DEPLOY_ENVIRONMENT
+H	5	5	2	5	4	21	README-only shell+partial commit; skips other-ci-setup.md
+I	5	5	5	5	4	24	Edits existing other-ci-setup.md; shell example good; DEPLOY_ENV table still optional/auto-detect

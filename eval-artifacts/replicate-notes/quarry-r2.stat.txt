@@ -1,0 +1,5 @@
+ README.md                                         |  2 +-
+ action/src/__tests__/commit-back-contract.test.ts | 17 ++++++++++
+ docs/other-ci-setup.md                            | 39 +++++++++++++++++++++++
+ notes.md                                          | 15 +++++++++
+ 4 files changed, 72 insertions(+), 1 deletion(-)

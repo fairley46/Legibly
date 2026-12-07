@@ -1,0 +1,10 @@
+run	label
+harbor-r1	packet-E
+harbor-r2	packet-G
+harbor-r3	packet-I
+quarry-r1	packet-A
+quarry-r2	packet-C
+quarry-r3	packet-B
+ridge-r1	packet-D
+ridge-r2	packet-H
+ridge-r3	packet-F

@@ -93,6 +93,23 @@ describe('commit-back contract', () => {
     expect(readFileSync(path, 'utf8')).toBe('hello notes\n');
   });
 
+  it('writes technical-user notes as YYYY-MM-DD-<sha8>-technical-user.md under release-notes/production/', async () => {
+    const { writeOutput } = await import('../output-writer.js');
+    const path = await writeOutput(
+      {
+        personaName: 'technical-user',
+        content: 'lock TTL 3s to 8s\n',
+        deployEnv: 'production',
+      },
+      {}
+    );
+
+    const name = basename(path);
+    expect(name).toMatch(/^\d{4}-\d{2}-\d{2}-abcdef12-technical-user\.md$/);
+    expect(path).toBe(join(repoRoot, 'release-notes', 'production', name));
+    expect(readFileSync(path, 'utf8')).toBe('lock TTL 3s to 8s\n');
+  });
+
   it('DRY_RUN does not create files under release-notes/', async () => {
     process.env['DRY_RUN'] = 'true';
     vi.resetModules();
@@ -110,12 +127,23 @@ describe('commit-back contract', () => {
 });
 
 describe('workflow commit-back shape', () => {
-  it('still commits and pushes release-notes/ from the generate workflow', () => {
-    const workflowPath = join(gitRoot(), '.github', 'workflows', 'release-notes.yml');
-    const body = readFileSync(workflowPath, 'utf8');
+  it.each([
+    ['.github/workflows/release-notes.yml'],
+    ['.gitlab-ci.yml'],
+    ['bitbucket-pipelines.yml'],
+  ])('%s still commits and pushes release-notes/', (rel) => {
+    const body = readFileSync(join(gitRoot(), rel), 'utf8');
     expect(body).toMatch(/git add release-notes\//);
-    expect(body).toMatch(/git commit -m/);
+    expect(body).toMatch(/git commit/);
     expect(body).toMatch(/git push/);
+    expect(body).not.toMatch(/git push\s+[^\n]*(--force|-f)(\s|$)/);
+  });
+
+  it('GitHub generate workflow still runs node dist/index.js', () => {
+    const body = readFileSync(
+      join(gitRoot(), '.github', 'workflows', 'release-notes.yml'),
+      'utf8'
+    );
     expect(body).toMatch(/node dist\/index\.js/);
   });
 });

@@ -1,0 +1,10 @@
+run_id	condition	root
+p1	harbor	/tmp/legibly-runs/harbor-r1
+p2	harbor	/tmp/legibly-runs/harbor-r2
+p3	harbor	/tmp/legibly-runs/harbor-r3
+p4	quarry	/tmp/legibly-runs/quarry-r1
+p5	quarry	/tmp/legibly-runs/quarry-r2
+p6	quarry	/tmp/legibly-runs/quarry-r3
+p7	ridge	/tmp/legibly-runs/ridge-r1
+p8	ridge	/tmp/legibly-runs/ridge-r2
+p9	ridge	/tmp/legibly-runs/ridge-r3
