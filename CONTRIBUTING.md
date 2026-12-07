@@ -2,6 +2,8 @@
 
 ## Adding a persona
 
+Shipped personas are `customer`, `internal`, `partner`, `technical-user`, and `vp`. New audiences need maintainer approval before merging.
+
 1. Copy `personas/TEMPLATE.md` to `personas/your-persona-name.md`.
 2. Fill role, what they care about, what to omit, and example tone.
 3. Open a pull request.

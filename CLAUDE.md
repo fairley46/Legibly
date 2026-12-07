@@ -5,7 +5,7 @@
 ## Before coding
 
 - Read the existing release-notes generation path before changing output shape. Consistent voice across audiences is the product.
-- State the goal in one sentence. Ask when taxonomy is unclear (engineer / PM / customer / executive).
+- State the goal in one sentence. Ask when a new or renamed persona is unclear; shipped personas are `customer`, `internal`, `partner`, `technical-user`, and `vp`.
 
 ## Constraints
 
