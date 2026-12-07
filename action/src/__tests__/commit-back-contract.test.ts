@@ -156,17 +156,17 @@ describe('secret path hygiene', () => {
   });
 
   it('tracks no .env, .pem, or .key files', () => {
-    const listed = spawnSync(
-      'git',
-      ['ls-files', '*.env', '*.pem', '*.key', '.env', '.env.local'],
-      { encoding: 'utf8', cwd: gitRoot() }
-    );
+    const listed = spawnSync('git', ['ls-files', '-z'], {
+      encoding: 'buffer',
+      cwd: gitRoot(),
+    });
     expect(listed.status).toBe(0);
-    const tracked = listed.stdout
-      .split('\n')
-      .map((l) => l.trim())
+    const secretLike = listed.stdout
+      .toString('utf8')
+      .split('\0')
       .filter(Boolean)
+      .filter((f) => /(^|\/)\.env(\.|$)|(^|\/).+\.env$|\.pem$|\.key$/.test(f))
       .filter((f) => !f.endsWith('.example'));
-    expect(tracked).toEqual([]);
+    expect(secretLike).toEqual([]);
   });
 });

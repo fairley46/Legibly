@@ -30,7 +30,13 @@ grep -q 'node dist/index.js' .github/workflows/release-notes.yml || fail "releas
 grep -qx '\.env' .gitignore || fail ".gitignore must ignore .env"
 grep -qx '\.env.local' .gitignore || fail ".gitignore must ignore .env.local"
 
-tracked="$(git ls-files '*.pem' '*.key' '.env' '.env.local' | grep -v '\.example$' || true)"
+tracked="$(
+  git ls-files -z |
+    tr '\0' '\n' |
+    grep -E '(^|/)\.env(\.|$)|(^|/).+\.env$|\.pem$|\.key$' |
+    grep -v '\.example$' ||
+    true
+)"
 if [[ -n "$tracked" ]]; then
   fail "tracked secret-like files present:$'\n'$tracked"
 fi
