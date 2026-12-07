@@ -21,9 +21,11 @@ repos:
       - id: mixed-line-ending
         args: ["--fix=lf"]
 
-  # Python: uncomment if the project uses Python
-  # - repo: https://github.com/astral-sh/ruff-pre-commit
-  #   rev: v0.6.0
-  #   hooks:
-  #     - id: ruff
-  #     - id: ruff-format
+  - repo: local
+    hooks:
+      - id: agent-contracts
+        name: agent-contracts
+        entry: bash scripts/check-agent-contracts.sh
+        language: system
+        pass_filenames: false
+        always_run: true
