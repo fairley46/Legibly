@@ -12,12 +12,7 @@ describe('pickLatestNoteFile', () => {
   });
 
   it('ignores planted non-conforming names that would win reverse sort', () => {
-    const files = [
-      '2026-03-16-a3f7b2c1-vp.md',
-      'zzz-planted-vp.md',
-      'zzzzzz-vp.md',
-      'vp.md',
-    ];
+    const files = ['2026-03-16-a3f7b2c1-vp.md', 'zzz-planted-vp.md', 'zzzzzz-vp.md', 'vp.md'];
     expect(pickLatestNoteFile(files, 'vp')).toBe('2026-03-16-a3f7b2c1-vp.md');
   });
 

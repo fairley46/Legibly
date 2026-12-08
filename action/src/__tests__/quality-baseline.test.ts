@@ -27,7 +27,7 @@ describe('quality baseline', () => {
   );
 
   it('gives every ignore entry a reason and does not repeat a path', () => {
-    expect(baseline.prettier.length).toBeGreaterThan(0);
+    expect(baseline.prettier).toEqual([]);
     expect(baseline.unused).toEqual([]);
     const secretFiles = Object.keys(secretsFile.results).sort();
     expect(baseline.secrets.map(entry => entry.path).sort()).toEqual(secretFiles);

@@ -19,7 +19,7 @@ export async function fetchPRMetadata(
     );
     if (!res.ok) return null;
 
-    const pr = await res.json() as {
+    const pr = (await res.json()) as {
       title: string;
       description: { raw: string };
       author: { display_name: string };

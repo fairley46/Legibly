@@ -14,9 +14,7 @@ function pruneOldFiles(folder: string, personaName: string, maxFiles: number): v
   }
 
   // Files match YYYY-MM-DD-{sha8}-{persona}.md — the date prefix makes sort = chronological order.
-  const personaFiles = existing
-    .filter(f => f.endsWith(`-${personaName}.md`))
-    .sort(); // oldest first
+  const personaFiles = existing.filter(f => f.endsWith(`-${personaName}.md`)).sort(); // oldest first
 
   const toDelete = personaFiles.slice(0, Math.max(0, personaFiles.length - maxFiles));
   for (const f of toDelete) {
@@ -30,7 +28,10 @@ function pruneOldFiles(folder: string, personaName: string, maxFiles: number): v
   }
 }
 
-export async function writeOutput(note: GeneratedNote, outputConfig: OutputConfig): Promise<string> {
+export async function writeOutput(
+  note: GeneratedNote,
+  outputConfig: OutputConfig
+): Promise<string> {
   const basePath = outputConfig.base_path ?? 'release-notes';
   const subfolderByEnv = outputConfig.subfolder_by_environment !== false;
   const maxFiles = outputConfig.max_files_per_persona ?? 50;

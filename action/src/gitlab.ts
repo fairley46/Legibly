@@ -16,13 +16,12 @@ export async function fetchMRMetadata(
   try {
     const url = new URL(projectUrl);
     const apiBase = `${url.protocol}//${url.host}/api/v4`;
-    const res = await fetch(
-      `${apiBase}/projects/${projectId}/merge_requests/${mrIid}`,
-      { headers: { 'PRIVATE-TOKEN': token } }
-    );
+    const res = await fetch(`${apiBase}/projects/${projectId}/merge_requests/${mrIid}`, {
+      headers: { 'PRIVATE-TOKEN': token },
+    });
     if (!res.ok) return null;
 
-    const mr = await res.json() as {
+    const mr = (await res.json()) as {
       title: string;
       description: string;
       labels: string[];

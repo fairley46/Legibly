@@ -32,7 +32,9 @@ export async function fetchJiraTickets(
   }
 
   const auth = Buffer.from(`${email}:${token}`).toString('base64');
-  const fields = (jiraConfig?.fields_to_fetch ?? ['summary', 'description', 'labels', 'priority', 'status']).join(',');
+  const fields = (
+    jiraConfig?.fields_to_fetch ?? ['summary', 'description', 'labels', 'priority', 'status']
+  ).join(',');
   const cap = jiraConfig?.max_tickets ?? 20;
   const results: JiraTicket[] = [];
 
@@ -48,7 +50,7 @@ export async function fetchJiraTickets(
         continue;
       }
 
-      const data = await res.json() as JiraIssueResponse;
+      const data = (await res.json()) as JiraIssueResponse;
       const f = data.fields ?? {};
 
       results.push({

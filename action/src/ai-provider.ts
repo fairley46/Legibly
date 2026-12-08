@@ -49,7 +49,9 @@ export async function callAI(prompt: string, config: TeamConfig): Promise<string
 
     default: {
       const exhaustive: never = type;
-      throw new Error(`Unknown ai_provider.type: "${exhaustive}". Use anthropic | github-copilot | openai | azure-openai`);
+      throw new Error(
+        `Unknown ai_provider.type: "${exhaustive}". Use anthropic | github-copilot | openai | azure-openai`
+      );
     }
   }
 }

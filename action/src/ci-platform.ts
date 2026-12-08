@@ -35,9 +35,8 @@ export function getPlatformEnv(): PlatformEnv {
     case 'gitlab':
       return {
         platform,
-        branch: process.env.CI_COMMIT_BRANCH
-          ?? process.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
-          ?? '',
+        branch:
+          process.env.CI_COMMIT_BRANCH ?? process.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME ?? '',
         sha: process.env.CI_COMMIT_SHA ?? '',
         repoUrl: process.env.CI_PROJECT_URL ?? '',
         prNumber: process.env.CI_MERGE_REQUEST_IID,

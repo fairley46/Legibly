@@ -24,8 +24,7 @@ async function run(): Promise<void> {
     process.exit(0);
   }
 
-  const activePersonas =
-    personaInput === '*' ? deployPoint.personas : [personaInput];
+  const activePersonas = personaInput === '*' ? deployPoint.personas : [personaInput];
 
   const notesDir = resolve(repoRoot, 'release-notes', deployEnv);
   if (!existsSync(notesDir)) {
@@ -46,7 +45,9 @@ async function run(): Promise<void> {
     // Only YYYY-MM-DD-{sha}-{persona}.md — rejects planted zzz-* hijacks.
     const noteFile = pickLatestNoteFile(files, personaName);
     if (!noteFile) {
-      console.warn(`Warning: no note file found for persona "${personaName}" in release-notes/${deployEnv}/`);
+      console.warn(
+        `Warning: no note file found for persona "${personaName}" in release-notes/${deployEnv}/`
+      );
       continue;
     }
 
@@ -58,7 +59,9 @@ async function run(): Promise<void> {
     const allConfigs = [...personaConfigs, ...wildcardConfigs];
 
     if (allConfigs.length === 0) {
-      console.log(`No notify configs for persona "${personaName}" (no named or wildcard hooks). Skipping.`);
+      console.log(
+        `No notify configs for persona "${personaName}" (no named or wildcard hooks). Skipping.`
+      );
       continue;
     }
 

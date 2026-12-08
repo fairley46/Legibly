@@ -14,7 +14,9 @@ function checkSecrets(providerType: string): void {
   const needsApiKey = providerType !== 'github-copilot';
   if (needsApiKey && !process.env['AI_API_KEY']) {
     console.log(`AI_API_KEY secret is not set (required for provider: ${providerType}).`);
-    console.log('Add it to your repo or org secrets under Settings > Secrets and variables > Actions.');
+    console.log(
+      'Add it to your repo or org secrets under Settings > Secrets and variables > Actions.'
+    );
     console.log('Skipping Legibly run.');
     process.exit(0);
   }
@@ -62,7 +64,9 @@ async function run(): Promise<void> {
       process.env['CI_PROJECT_ID']
     );
     if (mr?.description) prDescription = mr.description;
-    if (mr?.title && !gitContext.branch) { /* branch already set */ }
+    if (mr?.title && !gitContext.branch) {
+      /* branch already set */
+    }
   } else if (platformEnv.platform === 'bitbucket') {
     const workspace = process.env['BITBUCKET_WORKSPACE'] ?? '';
     const slug = process.env['BITBUCKET_REPO_SLUG'] ?? '';
