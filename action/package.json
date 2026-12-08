@@ -8,12 +8,28 @@
     "build": "tsc",
     "dev": "npm run build && node -r dotenv/config dist/index.js dotenv_config_path=../.env.local",
     "lint": "eslint src/**/*.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/typecheck.mjs",
+    "format:check": "node scripts/prettier-check.mjs",
+    "knip:report": "node scripts/knip-report.mjs",
+    "secrets:check": "node scripts/secrets-check.mjs",
     "start": "node dist/index.js",
     "mcp": "node dist/mcp.js",
     "mcp:dev": "npm run build && node dist/mcp.js",
     "test": "vitest run --dir src",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run format:check && npm run knip:report && npm run secrets:check"
+  },
+  "knip": {
+    "entry": [
+      "src/index.ts",
+      "src/mcp.ts",
+      "src/notify.ts",
+      "scripts/*.mjs",
+      "eslint.config.js"
+    ],
+    "project": [
+      "src/**/*.ts",
+      "scripts/**/*.mjs"
+    ]
   },
   "dependencies": {
     "@anthropic-ai/sdk": "~0.39.0",
@@ -23,10 +39,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.5.0",
     "@eslint/js": "^9.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.0.0",
     "dotenv": "^16.0.0",
+    "eslint": "^9.39.5",
+    "knip": "^5.70.2",
+    "prettier": "^3.6.2",
     "typescript": "^5.4.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^4.1.12"
