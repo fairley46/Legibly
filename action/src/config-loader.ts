@@ -31,7 +31,8 @@ export async function loadConfig(): Promise<TeamConfig> {
 
   for (const dp of config.deploy_points) {
     if (!dp.environment) throw new Error('Each deploy_point must have an environment');
-    if (!dp.personas?.length) throw new Error(`deploy_point "${dp.environment}" must have at least one persona`);
+    if (!dp.personas?.length)
+      throw new Error(`deploy_point "${dp.environment}" must have at least one persona`);
 
     // Validate persona files exist at startup — fail fast with a clear message
     for (const persona of dp.personas) {
@@ -39,8 +40,8 @@ export async function loadConfig(): Promise<TeamConfig> {
       if (!existsSync(personaPath)) {
         throw new Error(
           `Persona file not found: personas/${persona}.md\n` +
-          `  Referenced in deploy_point "${dp.environment}"\n` +
-          `  Create the file or remove "${persona}" from the personas list.`
+            `  Referenced in deploy_point "${dp.environment}"\n` +
+            `  Create the file or remove "${persona}" from the personas list.`
         );
       }
     }
@@ -49,7 +50,7 @@ export async function loadConfig(): Promise<TeamConfig> {
   if (!config.ai_provider?.type) {
     throw new Error(
       'team-config.yml must have ai_provider.type\n' +
-      '  Supported values: anthropic | github-copilot | openai | azure-openai'
+        '  Supported values: anthropic | github-copilot | openai | azure-openai'
     );
   }
 
@@ -66,10 +67,7 @@ export async function loadConfig(): Promise<TeamConfig> {
   return config;
 }
 
-function validateNotifyConfigs(
-  notify: Record<string, NotifyConfig[]>,
-  environment: string
-): void {
+function validateNotifyConfigs(notify: Record<string, NotifyConfig[]>, environment: string): void {
   for (const [persona, configs] of Object.entries(notify)) {
     if (!Array.isArray(configs)) {
       console.warn(

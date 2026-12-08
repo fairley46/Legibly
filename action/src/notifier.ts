@@ -120,8 +120,7 @@ async function sendConfluence(note: GeneratedNote, config: ConfluenceNotifyConfi
   const date = new Date().toISOString().split('T')[0];
   const newEntry = markdownToConfluenceStorage(note.content);
   const newBody =
-    `<h2>${note.personaName} — ${date}</h2>\n${newEntry}\n<hr/>\n` +
-    page.body.storage.value;
+    `<h2>${note.personaName} — ${date}</h2>\n${newEntry}\n<hr/>\n` + page.body.storage.value;
 
   const putRes = await fetch(`${baseUrl}/rest/api/content/${config.page_id}`, {
     method: 'PUT',
@@ -139,7 +138,9 @@ async function sendConfluence(note: GeneratedNote, config: ConfluenceNotifyConfi
   });
 
   if (!putRes.ok) {
-    throw new Error(`Confluence PUT ${config.page_id} failed: ${putRes.status}: ${await putRes.text()}`);
+    throw new Error(
+      `Confluence PUT ${config.page_id} failed: ${putRes.status}: ${await putRes.text()}`
+    );
   }
 }
 

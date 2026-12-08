@@ -30,7 +30,9 @@ function buildMcpGitContext(opts: {
   const rawDiff = opts.diff ?? '';
   return {
     diffSummary: rawDiff
-      ? (rawDiff.length > 8000 ? rawDiff.slice(0, 8000) + '\n...[truncated]' : rawDiff)
+      ? rawDiff.length > 8000
+        ? rawDiff.slice(0, 8000) + '\n...[truncated]'
+        : rawDiff
       : '[diff not provided — translation based on PR description]',
     diffLineCount: rawDiff ? rawDiff.split('\n').length : 0,
     commitMessages: opts.commitMessages ?? '[commit messages not provided]',
@@ -60,8 +62,8 @@ function listVoices(): { name: string; description: string }[] {
     return [];
   }
   return files
-    .filter((f) => f.endsWith('.md') && f !== 'README.md')
-    .map((f) => {
+    .filter(f => f.endsWith('.md') && f !== 'README.md')
+    .map(f => {
       const name = f.replace(/\.md$/, '');
       const description = getFirstDescriptionLine(resolve(voicesDir, f));
       return { name, description };
@@ -101,9 +103,7 @@ async function main(): Promise<void> {
 
       const lines: string[] = ['**Legibly Personas**\n'];
       for (const [name, envs] of personaMap) {
-        const description = getFirstDescriptionLine(
-          resolve(repoRoot, 'personas', `${name}.md`)
-        );
+        const description = getFirstDescriptionLine(resolve(repoRoot, 'personas', `${name}.md`));
         lines.push(`**${name}**`);
         lines.push(`  Environments: ${envs.join(', ')}`);
         if (description) lines.push(`  ${description}`);
@@ -166,9 +166,7 @@ async function main(): Promise<void> {
         .string()
         .optional()
         .describe('PR body text, pasted directly. Alternative or supplement to pr_url.'),
-      persona: z
-        .string()
-        .describe('Who to write for. Use list-personas to see available options.'),
+      persona: z.string().describe('Who to write for. Use list-personas to see available options.'),
       voice: z
         .string()
         .optional()
@@ -179,7 +177,7 @@ async function main(): Promise<void> {
         .string()
         .optional()
         .describe(
-          'How to frame the changes. production (delivered value), staging (what to validate), hotfix (what broke and what\'s fixed), canary (gradual rollout). Defaults to production.'
+          "How to frame the changes. production (delivered value), staging (what to validate), hotfix (what broke and what's fixed), canary (gradual rollout). Defaults to production."
         ),
       diff: z
         .string()
@@ -192,7 +190,7 @@ async function main(): Promise<void> {
       sha: z.string().optional().describe('Optional commit SHA for frontmatter metadata.'),
       branch: z.string().optional().describe('Optional branch name for frontmatter metadata.'),
     },
-    async (input) => {
+    async input => {
       const {
         pr_url,
         pr_description,
@@ -222,7 +220,7 @@ async function main(): Promise<void> {
       // Validate persona exists
       const personaPath = resolve(repoRoot, 'personas', `${persona}.md`);
       if (!existsSync(personaPath)) {
-        const available = [...new Set(config.deploy_points.flatMap((dp) => dp.personas))];
+        const available = [...new Set(config.deploy_points.flatMap(dp => dp.personas))];
         return {
           content: [
             {
@@ -239,7 +237,7 @@ async function main(): Promise<void> {
       if (voice) {
         const voicePath = resolve(repoRoot, 'voices', `${voice}.md`);
         if (!existsSync(voicePath)) {
-          const available = listVoices().map((v) => v.name);
+          const available = listVoices().map(v => v.name);
           return {
             content: [
               {
@@ -255,8 +253,7 @@ async function main(): Promise<void> {
 
       // Resolve deploy point
       const deployPoint =
-        config.deploy_points.find((dp) => dp.environment === resolvedEnv) ??
-        config.deploy_points[0]!;
+        config.deploy_points.find(dp => dp.environment === resolvedEnv) ?? config.deploy_points[0]!;
 
       // Fetch PR description from URL if provided
       let prDescriptionText = pr_description ?? 'No pull request description provided.';
@@ -275,14 +272,8 @@ async function main(): Promise<void> {
         }
         const [, owner, repo, prNumber] = match;
         const repository = `${owner}/${repo}`;
-        const fetched = await fetchPRDescription(
-          prNumber,
-          repository,
-          process.env['GITHUB_TOKEN']
-        );
-        prDescriptionText = pr_description
-          ? `${fetched}\n\n---\n\n${pr_description}`
-          : fetched;
+        const fetched = await fetchPRDescription(prNumber, repository, process.env['GITHUB_TOKEN']);
+        prDescriptionText = pr_description ? `${fetched}\n\n---\n\n${pr_description}` : fetched;
       }
 
       // Build git context (no live git calls — use provided inputs)
@@ -344,7 +335,7 @@ async function main(): Promise<void> {
   process.stderr.write('Legibly MCP server running on stdio\n');
 }
 
-main().catch((err) => {
+main().catch(err => {
   process.stderr.write(
     `Legibly MCP fatal error: ${err instanceof Error ? err.message : String(err)}\n`
   );

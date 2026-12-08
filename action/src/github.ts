@@ -24,7 +24,7 @@ export async function fetchPRDescription(
       return 'Pull request description unavailable.';
     }
 
-    const data = await res.json() as { body?: string };
+    const data = (await res.json()) as { body?: string };
     return data.body ?? 'No description provided.';
   } catch (err) {
     console.warn('GitHub PR fetch error:', err instanceof Error ? err.message : err);
