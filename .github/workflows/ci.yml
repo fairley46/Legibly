@@ -25,14 +25,6 @@ jobs:
         working-directory: action
         run: npm ci
 
-      - name: Typecheck
+      - name: Verify
         working-directory: action
-        run: npm run typecheck
-
-      - name: Lint
-        working-directory: action
-        run: npm run lint
-
-      - name: Test
-        working-directory: action
-        run: npm test
+        run: npm run verify
