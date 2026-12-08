@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import {
   baselineGrowth,
   baselineGrowthMessage,
+  classifySecretScanUpdate,
   newSecretMessage,
   parseQualityBaseline,
   pathsOf,
@@ -137,9 +138,9 @@ try {
 
   if (scanned.status === 3) {
     const updated = JSON.parse(readFileSync(scratchBaseline, 'utf8'));
-    const grown = secretPairGrowth(secretPairs(updated), currentPairs);
-    if (grown.length === 0) process.exit(0);
-    for (const pair of grown) console.error(secretGrowthMessage(pair));
+    const drift = classifySecretScanUpdate(currentPairs, secretPairs(updated));
+    if (!drift.failed) process.exit(0);
+    console.error(drift.text);
     process.exit(1);
   }
 

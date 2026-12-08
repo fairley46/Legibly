@@ -7,6 +7,7 @@ import {
   baselineGrowth,
   baselineGrowthMessage,
   classifyTypecheckOutput,
+  classifySecretScanUpdate,
   newSecretMessage,
   parseQualityBaseline,
   prettierUnformattedMessage,
@@ -90,6 +91,33 @@ describe('quality baseline', () => {
     expect(newSecretMessage()).toContain('Remove it');
     expect(newSecretMessage()).toContain('only shrinks');
     expect(secretPairs(secretsFile)).toHaveLength(4);
+  });
+
+  it('fails when a scan adds a hash or the baseline keeps a hash the file no longer has', () => {
+    const hashKey = 'hashed_' + 'secret';
+    const asBaseline = (pairs: string[]) =>
+      secretPairs({
+        results: {
+          'src/client.ts': pairs.map(
+            (hashed: string) => ({ [hashKey]: hashed }) as { hashed_secret: string }
+          ),
+        },
+      });
+    const committed = asBaseline(['aaa111']);
+    const added = classifySecretScanUpdate(committed, asBaseline(['aaa111', 'bbb222']));
+    expect(added.failed).toBe(true);
+    expect(added.text).toContain('src/client.ts (bbb222)');
+    expect(added.text).toContain('Remove the secret');
+
+    const fileNoLongerHasTheSecret = secretPairs({ results: {} });
+    const stale = classifySecretScanUpdate(committed, fileNoLongerHasTheSecret);
+    expect(stale.failed).toBe(true);
+    expect(stale.text).toContain('src/client.ts (aaa111)');
+    expect(stale.text).toContain('Remove that entry from .secrets.baseline');
+
+    const unchanged = classifySecretScanUpdate(committed, committed);
+    expect(unchanged.failed).toBe(false);
+    expect(unchanged.text).toBe('');
   });
 
   it('keeps noUnusedLocals, noUnusedParameters, and the verify steps', () => {

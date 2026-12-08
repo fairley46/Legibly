@@ -75,8 +75,24 @@ export function secretPairGrowth(current, parent) {
   return current.filter(pair => !known.has(`${pair.file}\0${pair.hashed}`));
 }
 
+/**
+ * Compare the committed baseline with the baseline detect-secrets rewrote.
+ * `added` is a hash the scan found that the file baseline did not list.
+ * `stale` is a hash the baseline still lists after the scan no longer finds it.
+ */
+export function classifySecretScanUpdate(committedPairs, scannedPairs) {
+  const added = secretPairGrowth(scannedPairs, committedPairs);
+  const stale = secretPairGrowth(committedPairs, scannedPairs);
+  const lines = [...added.map(secretGrowthMessage), ...stale.map(secretStaleMessage)];
+  return { failed: lines.length > 0, text: lines.join('\n') };
+}
+
 export function secretGrowthMessage(pair) {
   return `${pair.file} (${pair.hashed}) was added to .secrets.baseline. Remove the secret. The baseline only shrinks, so do not add a hashed_secret to silence the scan.`;
+}
+
+export function secretStaleMessage(pair) {
+  return `${pair.file} (${pair.hashed}) is still in .secrets.baseline, but the scan no longer finds that secret in the file. Remove that entry from .secrets.baseline. A leftover hash lets the same secret back into the file without failing.`;
 }
 
 export function newSecretMessage() {

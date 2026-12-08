@@ -29,6 +29,11 @@ export function classifyTypecheckOutput(
 ): TypecheckClassification;
 export function prettierUnformattedMessage(file: string): string;
 export function secretPairGrowth(current: SecretPair[], parent: SecretPair[] | null): SecretPair[];
+export function classifySecretScanUpdate(
+  committedPairs: SecretPair[],
+  scannedPairs: SecretPair[]
+): { failed: boolean; text: string };
+export function secretStaleMessage(pair: SecretPair): string;
 export function secretPairs(baseline: {
   results?: Record<string, { hashed_secret: string }[]>;
 }): SecretPair[];
