@@ -12,7 +12,8 @@
     "start": "node dist/index.js",
     "mcp": "node dist/mcp.js",
     "mcp:dev": "npm run build && node dist/mcp.js",
-    "test": "vitest run --dir src"
+    "test": "vitest run --dir src",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "~0.39.0",
