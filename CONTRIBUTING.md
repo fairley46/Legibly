@@ -18,7 +18,7 @@ Keep voices opinionated. Vague style guides produce vague output.
 
 ## Code changes
 
-Work in `action/`. Use the scripts in `action/package.json` (`typecheck`, `lint`, `test`). Open a pull request that says what changed and why.
+Work in `action/`. Before opening a PR, run `cd action && npm run verify`. Open a pull request that says what changed and why.
 
 Wanted: bug fixes with a reproduction, extra AI providers, prompt-pipeline improvements, clear config options.
 

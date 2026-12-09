@@ -12,11 +12,12 @@
     "format:check": "node scripts/prettier-check.mjs",
     "knip:report": "node scripts/knip-report.mjs",
     "secrets:check": "node scripts/secrets-check.mjs",
+    "contracts:check": "bash ../scripts/check-agent-contracts.sh",
     "start": "node dist/index.js",
     "mcp": "node dist/mcp.js",
     "mcp:dev": "npm run build && node dist/mcp.js",
     "test": "vitest run --dir src",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run format:check && npm run knip:report && npm run secrets:check"
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run format:check && npm run knip:report && npm run secrets:check && npm run contracts:check"
   },
   "knip": {
     "entry": [

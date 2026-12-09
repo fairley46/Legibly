@@ -39,6 +39,7 @@ Prefer the repo's own scripts. From `action/`:
 
 | Intent | Command | Observable success |
 |---|---|---|
+| Full verify (CI gate) | `npm run verify` | exit 0; includes typecheck, lint, test, build, format, knip, secrets, and agent contracts |
 | Unit tests | `npm test` | exit 0; Vitest reports all tests passed |
 | Typecheck | `npm run typecheck` | exit 0 |
 | Lint | `npm run lint` | exit 0 |

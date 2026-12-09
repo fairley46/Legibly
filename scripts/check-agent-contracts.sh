@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fail the build when commit-back / secret hygiene contracts drift.
+# Fail the build when commit-back / secret hygiene / PR-only contracts drift.
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -48,6 +48,14 @@ tracked="$(
 if [[ -n "$tracked" ]]; then
   fail "tracked secret-like files present:$'\n'$tracked"
 fi
+
+# Legibly development CI is PR-only: those workflows must not commit or push to main.
+for f in .github/workflows/ci.yml .github/workflows/notify.yml; do
+  [[ -f "$f" ]] || continue
+  if grep -E 'git[[:space:]]+(commit|push)' "$f" >/dev/null; then
+    fail "$f must not git commit/push (Legibly development is PR-only; do not commit on main)"
+  fi
+done
 
 # grep -n prefixes path:line:, so strip that before testing for // comments.
 if grep -R -n -E 'git (commit|push|add) ' action/src --include='*.ts' |

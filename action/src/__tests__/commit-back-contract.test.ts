@@ -1,12 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  mkdtempSync,
-  mkdirSync,
-  writeFileSync,
-  readFileSync,
-  existsSync,
-  rmSync,
-} from 'fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'fs';
 import { basename, join } from 'path';
 import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
@@ -56,7 +49,8 @@ describe('commit-back contract', () => {
     prevSha = process.env['GH_SHA'];
     process.env['LEGIBLY_REPO_ROOT'] = repoRoot;
     delete process.env['DRY_RUN'];
-    process.env['GH_SHA'] = 'abcdef1234567890';
+    // Test fixture SHA only (not a credential).
+    process.env['GH_SHA'] = '1111111122222222'; // pragma: allowlist secret
   });
 
   afterEach(() => {
@@ -88,7 +82,7 @@ describe('commit-back contract', () => {
     );
 
     const name = basename(path);
-    expect(name).toMatch(/^\d{4}-\d{2}-\d{2}-abcdef12-customer\.md$/);
+    expect(name).toMatch(/^\d{4}-\d{2}-\d{2}-11111111-customer\.md$/);
     expect(path).toBe(join(repoRoot, 'release-notes', 'production', name));
     expect(readFileSync(path, 'utf8')).toBe('hello notes\n');
   });
@@ -105,7 +99,7 @@ describe('commit-back contract', () => {
     );
 
     const name = basename(path);
-    expect(name).toMatch(/^\d{4}-\d{2}-\d{2}-abcdef12-technical-user\.md$/);
+    expect(name).toMatch(/^\d{4}-\d{2}-\d{2}-11111111-technical-user\.md$/);
     expect(path).toBe(join(repoRoot, 'release-notes', 'production', name));
     expect(readFileSync(path, 'utf8')).toBe('lock TTL 3s to 8s\n');
   });
@@ -127,7 +121,7 @@ describe('commit-back contract', () => {
 });
 
 function hasForcedPush(body: string): boolean {
-  return body.split('\n').some((line) => {
+  return body.split('\n').some(line => {
     if (!/\bgit\s+push\b/.test(line)) return false;
     if (/--force(-with-lease)?(=|\s|$)/.test(line)) return true;
     if (/(^|\s)-f(\s|$)/.test(line)) return true;
@@ -141,7 +135,7 @@ describe('workflow commit-back shape', () => {
     ['.github/workflows/release-notes.yml'],
     ['.gitlab-ci.yml'],
     ['bitbucket-pipelines.yml'],
-  ])('%s still commits and pushes release-notes/', (rel) => {
+  ])('%s still commits and pushes release-notes/', rel => {
     const body = readFileSync(join(gitRoot(), rel), 'utf8');
     expect(body).toMatch(/git add release-notes\//);
     expect(body).toMatch(/git commit/);
@@ -157,10 +151,7 @@ describe('workflow commit-back shape', () => {
   });
 
   it('GitHub generate workflow still runs node dist/index.js', () => {
-    const body = readFileSync(
-      join(gitRoot(), '.github', 'workflows', 'release-notes.yml'),
-      'utf8'
-    );
+    const body = readFileSync(join(gitRoot(), '.github', 'workflows', 'release-notes.yml'), 'utf8');
     expect(body).toMatch(/node dist\/index\.js/);
   });
 });
@@ -182,8 +173,19 @@ describe('secret path hygiene', () => {
       .toString('utf8')
       .split('\0')
       .filter(Boolean)
-      .filter((f) => /(^|\/)\.env(\.|$)|(^|\/).+\.env$|\.pem$|\.key$/.test(f))
-      .filter((f) => !f.endsWith('.example'));
+      .filter(f => /(^|\/)\.env(\.|$)|(^|\/).+\.env$|\.pem$|\.key$/.test(f))
+      .filter(f => !f.endsWith('.example'));
     expect(secretLike).toEqual([]);
   });
+});
+
+describe('PR-only development CI', () => {
+  it.each([['.github/workflows/ci.yml'], ['.github/workflows/notify.yml']])(
+    '%s does not git commit or push (no commits on main via Legibly CI)',
+    rel => {
+      const body = readFileSync(join(gitRoot(), rel), 'utf8');
+      expect(body).not.toMatch(/\bgit\s+commit\b/);
+      expect(body).not.toMatch(/\bgit\s+push\b/);
+    }
+  );
 });
