@@ -46,7 +46,7 @@ tracked="$(
     true
 )"
 if [[ -n "$tracked" ]]; then
-  fail "tracked secret-like files present:$'\n'$tracked"
+  fail "tracked secret-like files present:"$'\n'"$tracked"
 fi
 
 # Legibly development CI is PR-only: those workflows must not commit or push to main.
@@ -57,8 +57,9 @@ for f in .github/workflows/ci.yml .github/workflows/notify.yml; do
   fi
 done
 
+# Match `git add|commit|push` even when argumentless (e.g. execSync('git push')).
 # grep -n prefixes path:line:, so strip that before testing for // comments.
-if grep -R -n -E 'git (commit|push|add) ' action/src --include='*.ts' |
+if grep -R -n -E 'git[[:space:]]+(commit|push|add)([[:space:]"'\''`]|$)' action/src --include='*.ts' |
   grep -v '__tests__' |
   grep -v -E '^[^:]+:[0-9]+:[[:space:]]*//' >/dev/null; then
   fail "action/src must not shell out to git add/commit/push (commit-back stays in CI YAML)"
